@@ -24,7 +24,7 @@
   }
 }
 
-* { box-sizing: border-box; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
 body {
   margin: 0;
@@ -32,6 +32,7 @@ body {
   color: var(--text);
   font-family: system-ui, -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif;
   font-size: 14px;
+  -webkit-text-size-adjust: 100%;
 }
 
 button {
@@ -53,7 +54,8 @@ button.active { background: var(--accent); border-color: var(--accent); color: #
   display: flex;
   align-items: center;
   gap: 16px;
-  padding: 12px 24px;
+  padding: 12px max(24px, env(safe-area-inset-right)) 12px max(24px, env(safe-area-inset-left));
+  padding-top: max(12px, env(safe-area-inset-top));
   background: var(--panel);
   border-bottom: 1px solid var(--border);
   position: sticky;
@@ -95,7 +97,7 @@ button.active { background: var(--accent); border-color: var(--accent); color: #
 }
 .search-results li:hover { background: var(--hover); }
 
-main { max-width: 1200px; margin: 0 auto; padding: 20px 24px; display: grid; gap: 16px; }
+main { max-width: 1200px; margin: 0 auto; padding: 20px max(24px, env(safe-area-inset-right)) 20px max(24px, env(safe-area-inset-left)); display: grid; gap: 16px; }
 
 .error {
   padding: 10px 14px;
@@ -158,12 +160,21 @@ td.star-cell { width: 28px; padding: 0; text-align: center; }
 td.star-cell button { border: none; color: #f5b301; font-size: 16px; padding: 4px; }
 .empty { text-align: center; padding: 20px; }
 
-footer { text-align: center; padding: 20px; font-size: 12px; }
+footer { text-align: center; padding: 20px 20px max(20px, env(safe-area-inset-bottom)); font-size: 12px; }
+
+/* タッチ端末: 押しやすいボタンサイズ、入力時の自動ズーム防止 (iOS は 16px 未満で拡大する) */
+@media (pointer: coarse) {
+  button { min-height: 36px; padding: 6px 12px; }
+  .search input { font-size: 16px; }
+  td.star-cell button { min-width: 36px; }
+  tbody tr:hover { background: none; }
+  tbody tr.selected { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+}
 
 @media (max-width: 760px) {
-  .topbar { flex-wrap: wrap; padding: 10px 16px; }
+  .topbar { flex-wrap: wrap; padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right)); }
   .search { order: 3; max-width: none; flex-basis: 100%; }
-  main { padding: 16px; }
+  main { padding: 16px max(16px, env(safe-area-inset-right)) 16px max(16px, env(safe-area-inset-left)); }
   .stats, .detail-meta { grid-template-columns: repeat(2, 1fr); }
   .hide-sm { display: none; }
   .chart-wrap { height: 260px; }

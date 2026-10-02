@@ -150,5 +150,26 @@ def api_search():
     ])
 
 
+def lan_address():
+    """同じネットワーク内の端末 (iPhone 等) からアクセスするための IP アドレスを推定する。"""
+    import socket
+    s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    try:
+        s.connect(("10.255.255.255", 1))
+        return s.getsockname()[0]
+    except OSError:
+        return None
+    finally:
+        s.close()
+
+
 if __name__ == "__main__":
-    app.run(debug=True, port=int(os.environ.get("PORT", "5000")))
+    host = os.environ.get("HOST", "0.0.0.0")
+    port = int(os.environ.get("PORT", "5000"))
+    # デバッグモードはネットワーク越しに任意コードを実行できてしまうため、明示したときだけ有効にする
+    debug = os.environ.get("FLASK_DEBUG") == "1"
+    if host == "0.0.0.0":
+        ip = lan_address()
+        if ip:
+            print(f"\n  iPhone / iPad からは http://{ip}:{port} を開いてください (同じ Wi-Fi に接続)\n")
+    app.run(host=host, port=port, debug=debug)
