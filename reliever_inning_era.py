@@ -42,12 +42,21 @@ def get_json(url, cache_name=None):
 
 def regular_season_games(season):
     data = get_json(f"{API}/schedule?sportId=1&season={season}&gameType=R")
-    return [
+    # サスペンデッドゲームは日付ごとに重複して載るので gamePk で重複を除く
+    return sorted({
         g["gamePk"]
         for d in data["dates"]
         for g in d["games"]
         if g["status"]["abstractGameState"] == "Final"
-    ]
+    })
+
+
+def base_state(bases):
+    if len(bases) == 3:
+        return "Loaded"
+    if bases & {"2B", "3B"}:
+        return "RISP"
+    return "Men_On" if bases else "Empty"
 
 
 def appearances(pk):
@@ -57,13 +66,16 @@ def appearances(pk):
 
     rows = {}  # (team_side, pitcher, inning) -> row
     order = {"home": [], "away": []}  # 登板順
-    prev_half, outs_before = None, 0
+    prev_half, outs_before, bases, half_start = None, 0, set(), True
 
     for p in plays:
         inning, half = p["about"]["inning"], p["about"]["halfInning"]
         side = "home" if half == "top" else "away"  # 守備側
         if (inning, half) != prev_half:
             prev_half, outs_before = (inning, half), 0
+            # 延長(10回以降)はタイブレークで二塁走者から始まる
+            bases = {"2B"} if inning >= 10 else set()
+            half_start = True
         pitcher = p["matchup"]["pitcher"]["id"]
         outs_after = p["count"]["outs"]
 
@@ -79,7 +91,8 @@ def appearances(pk):
                 "inning": inning,
                 "app_no": order[side].index(pitcher) + 1,
                 "entry_outs": outs_before,
-                "entry_bases": p["matchup"].get("splits", {}).get("menOnBase", "Empty"),
+                "inning_start": half_start,
+                "entry_bases": base_state(bases),
                 "outs": 0,
                 "er": 0,
                 "r": 0,
@@ -98,6 +111,10 @@ def appearances(pk):
             if d.get("earned"):
                 rows[rkey]["er"] += 1
         outs_before = outs_after
+        # matchup.splits.menOnBase は打席後の状態なので使わず、打席後の走者から次打席前の状態を作る
+        m = p["matchup"]
+        bases = {b for b, k in (("1B", "postOnFirst"), ("2B", "postOnSecond"), ("3B", "postOnThird")) if k in m}
+        half_start = False
 
     df = pd.DataFrame(rows.values())
     if df.empty:
@@ -142,15 +159,14 @@ def main(seasons):
         risp = two_out[two_out["entry_bases"].isin(["RISP", "Loaded"])]
         on = two_out[two_out["entry_bases"] != "Empty"]
         nxt_i = nxt.set_index(["game_pk", "side", "pitcher"])
-        clean_start = first[first["entry_outs"] == 0].set_index(["game_pk", "side", "pitcher"])
-        clean_start = clean_start[clean_start["entry_bases"] == "Empty"]
+        clean_start = first[first["inning_start"]].set_index(["game_pk", "side", "pitcher"])
 
         out += [
             {"年": season, **era_row("リリーフ全体", rp)},
             {"年": season, **era_row("①最初のイニングのみ (全リリーフ)", first)},
             {"年": season, **era_row("①' 最初のイニングのみ (イニング頭から登板)", clean_start.reset_index())},
             {"年": season, **era_row("①'' 最初のイニングのみ (イニング途中から登板)",
-                                     first[~((first["entry_outs"] == 0) & (first["entry_bases"] == "Empty"))])},
+                                     first[~first["inning_start"]])},
             {"年": season, **era_row("参考: 跨いだ投手の2イニング目 (全体)", nxt)},
             {"年": season, **era_row("②2死・得点圏で登板→跨いだ次のイニング",
                                      nxt_i[nxt_i.index.isin(risp.index)])},
