@@ -112,6 +112,7 @@ function render() {
       ? `🔥 <b>${streak}</b> 日連続`
       : 'きょうから はじめよう';
     if (best > 1) st.insertAdjacentHTML('beforeend', `<span class="best">👑 ${best}</span>`);
+    if (h.linkMoney) st.insertAdjacentHTML('beforeend', '<span class="link-badge" title="家計簿と連動">💰</span>');
 
     // 直近7日（タップで過去日の付け忘れを修正できる）
     const week = document.createElement('div');
@@ -247,6 +248,7 @@ function openHabitDialog(habit = null) {
   selEmoji = habit ? habit.emoji : EMOJIS[state.habits.length % EMOJIS.length];
   selColor = habit ? habit.color : state.habits.length % COLORS.length;
   $('#delete-btn').hidden = !habit;
+  $('#habit-link').checked = !!(habit && habit.linkMoney);
   buildPickers();
   dlg.showModal();
   if (!habit) setTimeout(() => $('#habit-name').focus(), 50);
@@ -256,10 +258,11 @@ $('#habit-form').addEventListener('submit', (e) => {
   e.preventDefault();
   const name = $('#habit-name').value.trim();
   if (!name) return;
+  const linkMoney = $('#habit-link').checked;
   if (editing) {
-    Object.assign(editing, { name, emoji: selEmoji, color: selColor });
+    Object.assign(editing, { name, emoji: selEmoji, color: selColor, linkMoney });
   } else {
-    state.habits.push({ id: uid(), name, emoji: selEmoji, color: selColor, done: [], createdAt: todayKey() });
+    state.habits.push({ id: uid(), name, emoji: selEmoji, color: selColor, linkMoney, done: [], createdAt: todayKey() });
     toast(`${selEmoji} 「${name}」を追加したよ`);
   }
   save();
@@ -277,7 +280,30 @@ $('#delete-btn').addEventListener('click', () => {
   render();
   toast('削除しました');
 });
-$('#add-btn').addEventListener('click', () => openHabitDialog());
+$('#add-btn').addEventListener('click', () => {
+  if (currentTab === 'money') openEntryDialog();
+  else openHabitDialog();
+});
+
+/* ========= タブ切り替え ========= */
+const TAB_KEY = 'mainichi-pocket-tab';
+let currentTab = localStorage.getItem(TAB_KEY) === 'money' ? 'money' : 'habits';
+function setTab(tab) {
+  currentTab = tab;
+  localStorage.setItem(TAB_KEY, tab);
+  $('#view-habits').hidden = tab !== 'habits';
+  $('#view-money').hidden = tab !== 'money';
+  for (const b of document.querySelectorAll('.tab')) {
+    const on = b.dataset.tab === tab;
+    b.classList.toggle('active', on);
+    b.setAttribute('aria-current', on ? 'page' : 'false');
+  }
+  $('#add-btn').setAttribute('aria-label', tab === 'money' ? 'お金の記録を追加' : '習慣を追加');
+  window.scrollTo(0, 0);
+}
+for (const b of document.querySelectorAll('.tab')) {
+  b.addEventListener('click', () => setTab(b.dataset.tab));
+}
 
 // 背景タップでダイアログを閉じる
 for (const d of document.querySelectorAll('dialog')) {
@@ -290,7 +316,7 @@ $('#menu-btn').addEventListener('click', () => menu.showModal());
 $('#close-menu-btn').addEventListener('click', () => menu.close());
 
 $('#export-btn').addEventListener('click', () => {
-  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  const blob = new Blob([JSON.stringify({ version: 2, habits: state.habits, money }, null, 2)], { type: 'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
   a.download = `habits-${todayKey()}.json`;
@@ -313,12 +339,16 @@ $('#import-input').addEventListener('change', async (e) => {
         name: String(h.name).slice(0, 24),
         emoji: typeof h.emoji === 'string' ? h.emoji : EMOJIS[0],
         color: Number.isInteger(h.color) ? h.color : 0,
+        linkMoney: !!h.linkMoney,
         done: Array.isArray(h.done) ? h.done.filter((k) => /^\d{4}-\d{2}-\d{2}$/.test(k)) : [],
         createdAt: h.createdAt || todayKey(),
       }));
-    if (!confirm(`${data.habits.length} 個の習慣を読み込みます。\nいまのデータは上書きされます。よろしいですか？`)) return;
-    state = data;
+    const newMoney = data.money ? sanitizeMoney(data.money) : null;
+    const moneyMsg = newMoney ? `・家計簿 ${newMoney.entries.length} 件` : '';
+    if (!confirm(`習慣 ${data.habits.length} 個${moneyMsg}を読み込みます。\nいまのデータは上書きされます。よろしいですか？`)) return;
+    state = { habits: data.habits };
     save();
+    if (newMoney) { money = newMoney; saveMoney(); renderMoney(); }
     menu.close();
     render();
     toast('📥 読み込みました');
@@ -331,7 +361,7 @@ $('#import-input').addEventListener('change', async (e) => {
 let lastKey = todayKey();
 function checkDayChange() {
   const k = todayKey();
-  if (k !== lastKey) { lastKey = k; render(); }
+  if (k !== lastKey) { lastKey = k; render(); renderMoney(); }
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) checkDayChange(); });
 setInterval(checkDayChange, 60 * 1000);
@@ -346,4 +376,5 @@ if ('serviceWorker' in navigator) {
 // 保存領域を消されにくくする（対応ブラウザのみ）
 navigator.storage?.persist?.().catch(() => {});
 
+setTab(currentTab);
 render();

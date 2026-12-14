@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>まいにちぽけっと</title>
-  <meta name="description" content="かわいい習慣トラッカー" />
+  <meta name="description" content="かわいい習慣トラッカー＆家計簿" />
   <meta name="theme-color" content="#ffd6e0" />
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" href="icons/icon-192.png" type="image/png" />
@@ -27,26 +27,90 @@
     <button id="menu-btn" class="icon-btn" aria-label="メニュー">⋯</button>
   </header>
 
-  <section class="summary" aria-live="polite">
-    <div class="progress-ring">
-      <svg viewBox="0 0 120 120" aria-hidden="true">
-        <circle class="ring-bg" cx="60" cy="60" r="50" />
-        <circle id="ring-fg" class="ring-fg" cx="60" cy="60" r="50" />
-      </svg>
-      <div class="ring-text"><span id="done-count">0</span><small>/<span id="total-count">0</span></small></div>
-    </div>
-    <p id="cheer" class="cheer">きょうもいっしょにがんばろ！</p>
-  </section>
+  <!-- ===== 習慣タブ ===== -->
+  <section id="view-habits" class="view">
+    <section class="summary" aria-live="polite">
+      <div class="progress-ring">
+        <svg viewBox="0 0 120 120" aria-hidden="true">
+          <circle class="ring-bg" cx="60" cy="60" r="50" />
+          <circle id="ring-fg" class="ring-fg" cx="60" cy="60" r="50" />
+        </svg>
+        <div class="ring-text"><span id="done-count">0</span><small>/<span id="total-count">0</span></small></div>
+      </div>
+      <p id="cheer" class="cheer">きょうもいっしょにがんばろ！</p>
+    </section>
 
-  <main>
     <ul id="habit-list" class="habit-list"></ul>
     <div id="empty" class="empty" hidden>
       <div class="empty-emoji">🐣</div>
       <p>まだ習慣がないよ。<br />下の <b>＋</b> から追加してね！</p>
     </div>
-  </main>
+  </section>
 
-  <button id="add-btn" class="fab" aria-label="習慣を追加">＋</button>
+  <!-- ===== 家計簿タブ ===== -->
+  <section id="view-money" class="view" hidden>
+    <div class="month-nav">
+      <button id="prev-month" class="icon-btn" aria-label="前の月">‹</button>
+      <h2 id="month-label"></h2>
+      <button id="next-month" class="icon-btn" aria-label="次の月">›</button>
+    </div>
+
+    <section class="card money-summary">
+      <div class="ms-main">
+        <span class="ms-label">しはらい</span>
+        <span id="sum-out" class="ms-big">¥0</span>
+      </div>
+      <div class="ms-sub">
+        <div><span class="ms-label">しゅうにゅう</span><b id="sum-in">¥0</b></div>
+        <div><span class="ms-label">しゅうし</span><b id="sum-diff">¥0</b></div>
+      </div>
+    </section>
+
+    <button id="budget-card" class="card budget-card" type="button">
+      <div class="budget-head">
+        <span>🐷 今月の予算</span>
+        <b id="budget-amount"></b>
+      </div>
+      <div class="meter" aria-hidden="true"><div id="budget-fill" class="meter-fill"></div></div>
+      <p id="budget-msg" class="budget-msg"></p>
+    </button>
+
+    <section class="card">
+      <h3 class="card-title">カテゴリべつ <small id="cat-note"></small></h3>
+      <ul id="cat-bars" class="cat-bars"></ul>
+      <p id="cat-empty" class="card-empty" hidden>まだ記録がないよ</p>
+    </section>
+
+    <section class="card">
+      <h3 class="card-title">カレンダー <small>タップでその日の記録</small></h3>
+      <div class="cal-week" aria-hidden="true">
+        <span>日</span><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span>土</span>
+      </div>
+      <div id="calendar" class="calendar"></div>
+    </section>
+
+    <div class="list-head">
+      <h3 id="list-title" class="card-title">きろく</h3>
+      <button id="clear-filter" class="btn ghost small" hidden>ぜんぶ表示</button>
+    </div>
+    <ul id="entry-list" class="entry-list"></ul>
+    <div id="money-empty" class="empty" hidden>
+      <div class="empty-emoji">🐷</div>
+      <p>下の <b>＋</b> から<br />お金の出入りを記録してね！</p>
+    </div>
+  </section>
+
+  <button id="add-btn" class="fab" aria-label="追加">＋</button>
+
+  <nav class="tabbar">
+    <button class="tab" data-tab="habits" aria-label="習慣">
+      <span class="tab-ico">✅</span><span>習慣</span>
+    </button>
+    <span class="tab-gap" aria-hidden="true"></span>
+    <button class="tab" data-tab="money" aria-label="家計簿">
+      <span class="tab-ico">💰</span><span>家計簿</span>
+    </button>
+  </nav>
 
   <!-- 追加・編集ダイアログ -->
   <dialog id="habit-dialog" class="sheet">
@@ -64,10 +128,61 @@
         <span>カラー</span>
         <div id="color-picker" class="chips"></div>
       </div>
+      <label class="toggle-row">
+        <input id="habit-link" type="checkbox" />
+        <span class="toggle"></span>
+        <span>💰 家計簿をつけたら自動でチェック</span>
+      </label>
       <div class="dialog-actions">
         <button type="button" id="delete-btn" class="btn danger" hidden>けす</button>
         <span class="spacer"></span>
         <button type="button" id="cancel-btn" class="btn ghost">やめる</button>
+        <button type="submit" class="btn primary">ほぞん</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- 家計簿：記録ダイアログ -->
+  <dialog id="entry-dialog" class="sheet">
+    <form id="entry-form" method="dialog">
+      <h2 id="entry-title">きろくする</h2>
+      <div class="seg" role="radiogroup">
+        <button type="button" class="seg-btn" data-type="out">しはらい</button>
+        <button type="button" class="seg-btn" data-type="in">しゅうにゅう</button>
+      </div>
+      <label class="field amount-field">
+        <span>きんがく</span>
+        <div class="amount-wrap"><i>¥</i><input id="entry-amount" type="text" inputmode="numeric" placeholder="0" autocomplete="off" required /></div>
+      </label>
+      <div class="field">
+        <span>カテゴリ</span>
+        <div id="cat-picker" class="cat-picker"></div>
+      </div>
+      <div class="field-row">
+        <label class="field"><span>ひにち</span><input id="entry-date" type="date" required /></label>
+        <label class="field grow"><span>メモ</span><input id="entry-memo" type="text" maxlength="30" placeholder="例：コンビニ" autocomplete="off" /></label>
+      </div>
+      <div class="dialog-actions">
+        <button type="button" id="entry-delete" class="btn danger" hidden>けす</button>
+        <span class="spacer"></span>
+        <button type="button" id="entry-cancel" class="btn ghost">やめる</button>
+        <button type="submit" class="btn primary">ほぞん</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- 家計簿：予算ダイアログ -->
+  <dialog id="budget-dialog" class="sheet">
+    <form id="budget-form" method="dialog">
+      <h2>🐷 毎月の予算</h2>
+      <p class="hint">しはらいの合計がこの金額をこえないように見守るよ。0 にすると予算なし。</p>
+      <label class="field amount-field">
+        <span>きんがく</span>
+        <div class="amount-wrap"><i>¥</i><input id="budget-input" type="text" inputmode="numeric" placeholder="0" autocomplete="off" /></div>
+      </label>
+      <div class="dialog-actions">
+        <span class="spacer"></span>
+        <button type="button" id="budget-cancel" class="btn ghost">やめる</button>
         <button type="submit" class="btn primary">ほぞん</button>
       </div>
     </form>
@@ -89,5 +204,6 @@
   <div id="toast" class="toast" role="status"></div>
 
   <script src="app.js"></script>
+  <script src="money.js"></script>
 </body>
 </html>
