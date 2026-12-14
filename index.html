@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>まいにちぽけっと</title>
+  <meta name="description" content="かわいい習慣トラッカー" />
+  <meta name="theme-color" content="#ffd6e0" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="icons/icon-192.png" type="image/png" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="まいにち" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="app-header">
+    <div class="title-wrap">
+      <span class="logo" aria-hidden="true">🌷</span>
+      <div>
+        <h1>まいにちぽけっと</h1>
+        <p id="today-label" class="today-label"></p>
+      </div>
+    </div>
+    <button id="menu-btn" class="icon-btn" aria-label="メニュー">⋯</button>
+  </header>
+
+  <section class="summary" aria-live="polite">
+    <div class="progress-ring">
+      <svg viewBox="0 0 120 120" aria-hidden="true">
+        <circle class="ring-bg" cx="60" cy="60" r="50" />
+        <circle id="ring-fg" class="ring-fg" cx="60" cy="60" r="50" />
+      </svg>
+      <div class="ring-text"><span id="done-count">0</span><small>/<span id="total-count">0</span></small></div>
+    </div>
+    <p id="cheer" class="cheer">きょうもいっしょにがんばろ！</p>
+  </section>
+
+  <main>
+    <ul id="habit-list" class="habit-list"></ul>
+    <div id="empty" class="empty" hidden>
+      <div class="empty-emoji">🐣</div>
+      <p>まだ習慣がないよ。<br />下の <b>＋</b> から追加してね！</p>
+    </div>
+  </main>
+
+  <button id="add-btn" class="fab" aria-label="習慣を追加">＋</button>
+
+  <!-- 追加・編集ダイアログ -->
+  <dialog id="habit-dialog" class="sheet">
+    <form id="habit-form" method="dialog">
+      <h2 id="dialog-title">あたらしい習慣</h2>
+      <label class="field">
+        <span>なまえ</span>
+        <input id="habit-name" type="text" maxlength="24" placeholder="例：お水を飲む" required autocomplete="off" />
+      </label>
+      <div class="field">
+        <span>アイコン</span>
+        <div id="emoji-picker" class="chips"></div>
+      </div>
+      <div class="field">
+        <span>カラー</span>
+        <div id="color-picker" class="chips"></div>
+      </div>
+      <div class="dialog-actions">
+        <button type="button" id="delete-btn" class="btn danger" hidden>けす</button>
+        <span class="spacer"></span>
+        <button type="button" id="cancel-btn" class="btn ghost">やめる</button>
+        <button type="submit" class="btn primary">ほぞん</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- メニュー -->
+  <dialog id="menu-dialog" class="sheet">
+    <h2>メニュー</h2>
+    <p class="hint">データはこの端末のブラウザだけに保存されています。機種変更のときはバックアップしてね。</p>
+    <div class="menu-list">
+      <button id="export-btn" class="btn ghost wide">📦 バックアップを書き出す</button>
+      <label class="btn ghost wide file-btn">📥 バックアップを読み込む
+        <input id="import-input" type="file" accept="application/json,.json" hidden />
+      </label>
+      <button id="close-menu-btn" class="btn primary wide">とじる</button>
+    </div>
+  </dialog>
+
+  <div id="toast" class="toast" role="status"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
