@@ -1,5 +1,5 @@
 // アプリを更新したら VERSION を上げると、端末のキャッシュが新しくなります
-const VERSION = 'v2';
+const VERSION = 'v3';
 const CACHE = `mainichi-pocket-${VERSION}`;
 const ASSETS = [
   './',

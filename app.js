@@ -2,14 +2,14 @@
 
 /* ========= 設定 ========= */
 const STORAGE_KEY = 'mainichi-pocket-v1';
-const EMOJIS = ['💧', '📚', '🏃', '🧘', '🛏️', '🥗', '🦷', '💊', '✍️', '🎹', '🧹', '🌱', '☀️', '🐶', '💪', '🍎', '🚶', '🎨', '💤', '🌙'];
+const EMOJIS = ['💪', '🏃', '💧', '📚', '🧘', '🛏️', '🥗', '🦷', '💊', '✍️', '🎸', '🧹', '💻', '☀️', '🐶', '🚴', '🚶', '🎯', '💤', '🌙'];
 const COLORS = [
-  { c: '#ff8fab', soft: '#ffe3ec' }, // ピンク
-  { c: '#ffb86b', soft: '#fff0dc' }, // オレンジ
-  { c: '#f7cf4a', soft: '#fff7d1' }, // きいろ
-  { c: '#7fd1a6', soft: '#e2f6ea' }, // みどり
-  { c: '#6cc4f0', soft: '#e0f3fc' }, // みずいろ
-  { c: '#a99cf5', soft: '#eeeafe' }, // むらさき
+  { c: '#22d3ee', soft: 'rgba(34, 211, 238, .14)' },  // シアン
+  { c: '#3b82f6', soft: 'rgba(59, 130, 246, .16)' },  // ブルー
+  { c: '#a3e635', soft: 'rgba(163, 230, 53, .13)' },  // ライム
+  { c: '#fb923c', soft: 'rgba(251, 146, 60, .14)' },  // オレンジ
+  { c: '#f43f5e', soft: 'rgba(244, 63, 94, .14)' },   // レッド
+  { c: '#a78bfa', soft: 'rgba(167, 139, 250, .15)' }, // バイオレット
 ];
 const WEEK = ['日', '月', '火', '水', '木', '金', '土'];
 
@@ -110,7 +110,7 @@ function render() {
     st.className = 'streak';
     st.innerHTML = streak > 0
       ? `🔥 <b>${streak}</b> 日連続`
-      : 'きょうから はじめよう';
+      : '今日からスタート';
     if (best > 1) st.insertAdjacentHTML('beforeend', `<span class="best">👑 ${best}</span>`);
     if (h.linkMoney) st.insertAdjacentHTML('beforeend', '<span class="link-badge" title="家計簿と連動">💰</span>');
 
@@ -123,7 +123,7 @@ function render() {
       const b = document.createElement('button');
       b.className = 'day' + (isDone(h, k) ? ' on' : '') + (i === 0 ? ' today' : '');
       b.innerHTML = `<i></i><span>${WEEK[d.getDay()]}</span>`;
-      b.setAttribute('aria-label', `${d.getMonth() + 1}月${d.getDate()}日 ${isDone(h, k) ? 'できた' : 'まだ'}`);
+      b.setAttribute('aria-label', `${d.getMonth() + 1}月${d.getDate()}日 ${isDone(h, k) ? '達成' : '未達成'}`);
       b.addEventListener('click', () => {
         const on = toggle(h, k);
         if (navigator.vibrate) navigator.vibrate(on ? 15 : 8);
@@ -156,11 +156,11 @@ function updateSummary(tk) {
   $('#ring-fg').style.strokeDashoffset = total ? circ * (1 - done / total) : circ;
 
   let msg;
-  if (total === 0) msg = 'さいしょの習慣をつくろう 🌱';
-  else if (done === total) msg = 'ぜんぶできた！えらすぎる〜 🎉';
-  else if (done === 0) msg = 'きょうもいっしょにがんばろ！';
-  else if (done / total >= 0.5) msg = `あと ${total - done} こ！いい感じ ✨`;
-  else msg = `ナイススタート！あと ${total - done} こ 🍀`;
+  if (total === 0) msg = '最初の習慣を作ろう';
+  else if (done === total) msg = 'コンプリート！今日も完璧 🔥';
+  else if (done === 0) msg = '今日もやっていこう';
+  else if (done / total >= 0.5) msg = `あと ${total - done} つ。いい流れ 💪`;
+  else msg = `いいスタート。あと ${total - done} つ`;
   $('#cheer').textContent = msg;
 }
 
@@ -179,13 +179,13 @@ function onCheck(habit, key, btn) {
     const newBtn = listEl.children[idx]?.querySelector('.check');
     newBtn?.classList.add('bounce');
     const s = currentStreak(habit);
-    if ([3, 7, 14, 21, 30, 50, 100, 365].includes(s)) toast(`🎊 ${habit.name} ${s}日連続達成！`);
-    else if (state.habits.every((h) => isDone(h, key))) toast('🌈 きょうはパーフェクト！');
+    if ([3, 7, 14, 21, 30, 50, 100, 365].includes(s)) toast(`🏆 ${habit.name} ${s}日連続達成！`);
+    else if (state.habits.every((h) => isDone(h, key))) toast('🔥 今日はコンプリート！');
   }
 }
 
 function confetti(x, y) {
-  const parts = ['✨', '💖', '⭐', '🌸', '💫'];
+  const parts = ['⚡', '🔥', '⭐', '💥', '✨'];
   for (let i = 0; i < 10; i++) {
     const s = document.createElement('span');
     s.className = 'confetti';
@@ -243,7 +243,7 @@ function buildPickers() {
 
 function openHabitDialog(habit = null) {
   editing = habit;
-  $('#dialog-title').textContent = habit ? '習慣をへんしゅう' : 'あたらしい習慣';
+  $('#dialog-title').textContent = habit ? '習慣を編集' : '新しい習慣';
   $('#habit-name').value = habit ? habit.name : '';
   selEmoji = habit ? habit.emoji : EMOJIS[state.habits.length % EMOJIS.length];
   selColor = habit ? habit.color : state.habits.length % COLORS.length;
@@ -263,7 +263,7 @@ $('#habit-form').addEventListener('submit', (e) => {
     Object.assign(editing, { name, emoji: selEmoji, color: selColor, linkMoney });
   } else {
     state.habits.push({ id: uid(), name, emoji: selEmoji, color: selColor, linkMoney, done: [], createdAt: todayKey() });
-    toast(`${selEmoji} 「${name}」を追加したよ`);
+    toast(`${selEmoji} 「${name}」を追加`);
   }
   save();
   dlg.close();

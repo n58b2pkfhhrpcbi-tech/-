@@ -106,7 +106,7 @@ function renderBudget(sumOut) {
     card.classList.add('unset');
     $('#budget-amount').textContent = 'タップして設定';
     fill.style.width = '0%';
-    $('#budget-msg').textContent = '予算を決めると、のこりの金額がわかるよ';
+    $('#budget-msg').textContent = '予算を決めると残りの金額がわかります';
     return;
   }
   $('#budget-amount').textContent = yen(b);
@@ -123,12 +123,12 @@ function renderBudget(sumOut) {
     msg = `⚠️ 予算オーバー ${yen(-rest)}`;
   } else {
     if (ratio >= 0.8) card.classList.add('warn');
-    msg = `のこり <b>${yen(rest)}</b>`;
+    msg = `残り <b>${yen(rest)}</b>`;
     if (isThisMonth) {
       const daysLeft = new Date(viewYear, viewMonth + 1, 0).getDate() - now.getDate() + 1;
       msg += `（1日あたり ${yen(Math.floor(rest / daysLeft))}）`;
     } else if (isPast) {
-      msg = `🎉 予算内でした！ ${yen(rest)} のこったよ`;
+      msg = `✅ 予算内でクリア（${yen(rest)} 残し）`;
     }
   }
   $('#budget-msg').innerHTML = msg;
@@ -142,7 +142,7 @@ function renderCatBars(outs, sumOut) {
   for (const e of outs) totals.set(e.cat, (totals.get(e.cat) || 0) + e.amount);
   const rows = [...totals.entries()].sort((a, b) => b[1] - a[1]);
   $('#cat-empty').hidden = rows.length > 0;
-  $('#cat-note').textContent = rows.length ? 'しはらいの内訳' : '';
+  $('#cat-note').textContent = rows.length ? '支出の内訳' : '';
   const max = rows.length ? rows[0][1] : 1;
   for (const [id, amt] of rows) {
     const c = catOf(id);
@@ -159,7 +159,7 @@ function renderCatBars(outs, sumOut) {
   }
 }
 
-/** カレンダー：その日のしはらい額を表示、多い日ほど濃いピンク */
+/** カレンダー：その日の支出額を表示、多い日ほど濃い色 */
 function renderCalendar(outs) {
   const cal = $('#calendar');
   cal.innerHTML = '';
@@ -179,8 +179,8 @@ function renderCalendar(outs) {
     b.type = 'button';
     b.className = 'cal-day' + (k === tk ? ' today' : '') + (k === selectedDay ? ' selected' : '') + (amt ? ' has' : '');
     if (amt) b.style.setProperty('--heat', (0.15 + 0.6 * (amt / max)).toFixed(2));
-    b.innerHTML = `<span class="cal-num">${d}</span><span class="cal-amt">${amt ? compactYen(amt) : ''}</span>${hasIn ? '<i class="cal-in" title="しゅうにゅう"></i>' : ''}`;
-    b.setAttribute('aria-label', `${viewMonth + 1}月${d}日 しはらい ${yen(amt)}`);
+    b.innerHTML = `<span class="cal-num">${d}</span><span class="cal-amt">${amt ? compactYen(amt) : ''}</span>${hasIn ? '<i class="cal-in" title="収入"></i>' : ''}`;
+    b.setAttribute('aria-label', `${viewMonth + 1}月${d}日 支出 ${yen(amt)}`);
     b.addEventListener('click', () => {
       selectedDay = selectedDay === k ? null : k;
       renderMoney();
@@ -199,15 +199,15 @@ function renderEntryList(monthEntries) {
 
   if (selectedDay) {
     const [, m, d] = selectedDay.split('-').map(Number);
-    $('#list-title').textContent = `${m}月${d}日のきろく`;
+    $('#list-title').textContent = `${m}月${d}日の記録`;
   } else {
-    $('#list-title').textContent = 'きろく';
+    $('#list-title').textContent = '記録';
   }
   $('#clear-filter').hidden = !selectedDay;
   $('#money-empty').hidden = list.length > 0;
   $('#money-empty p').innerHTML = selectedDay
-    ? 'この日の記録はないよ'
-    : '下の <b>＋</b> から<br />お金の出入りを記録してね！';
+    ? 'この日の記録はありません'
+    : '下の <b>＋</b> から<br />お金の出入りを記録しよう。';
 
   let lastDate = null;
   for (const e of list) {
@@ -284,7 +284,7 @@ function openEntryDialog(entry = null) {
   editingEntry = entry;
   entryType = entry ? entry.type : 'out';
   entryCat = entry ? entry.cat : CATS.out[0].id;
-  $('#entry-title').textContent = entry ? 'きろくをへんしゅう' : 'きろくする';
+  $('#entry-title').textContent = entry ? '記録を編集' : '記録する';
   $('#entry-amount').value = entry ? entry.amount.toLocaleString('ja-JP') : '';
   // 新規は「選択中の日」→「表示中の月が今月なら今日」→「その月の1日」
   let defDate = todayKey();
@@ -302,8 +302,8 @@ $('#entry-form').addEventListener('submit', (ev) => {
   ev.preventDefault();
   const amount = digits($('#entry-amount').value);
   const date = $('#entry-date').value;
-  if (!amount) { $('#entry-amount').focus(); toast('金額を入れてね'); return; }
-  if (!isDateKey(date)) { toast('日にちを選んでね'); return; }
+  if (!amount) { $('#entry-amount').focus(); toast('金額を入力してください'); return; }
+  if (!isDateKey(date)) { toast('日付を選んでください'); return; }
   const data = { type: entryType, amount, cat: entryCat, date, memo: $('#entry-memo').value.trim() };
   if (editingEntry) {
     Object.assign(editingEntry, data);
@@ -311,7 +311,7 @@ $('#entry-form').addEventListener('submit', (ev) => {
     money.entries.push({ id: uid(), ...data });
     const c = catOf(entryCat);
     const linked = autoCheckLinkedHabits(date);
-    toast(linked ? `${c.emoji} 記録したよ！習慣もチェック ✅` : `${c.emoji} ${yen(amount)} 記録したよ`);
+    toast(linked ? `${c.emoji} 記録完了。習慣もチェック ✅` : `${c.emoji} ${yen(amount)} を記録`);
   }
   saveMoney();
   entryDlg.close();
@@ -355,7 +355,7 @@ $('#budget-form').addEventListener('submit', (ev) => {
   saveMoney();
   budgetDlg.close();
   renderMoney();
-  toast(money.budget ? `🐷 予算を ${yen(money.budget)} にしたよ` : '予算をなしにしたよ');
+  toast(money.budget ? `予算を ${yen(money.budget)} に設定` : '予算をなしに設定');
 });
 
 renderMoney();

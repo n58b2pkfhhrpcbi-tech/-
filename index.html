@@ -5,20 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>まいにちぽけっと</title>
   <meta name="description" content="かわいい習慣トラッカー＆家計簿" />
-  <meta name="theme-color" content="#ffd6e0" />
+  <meta name="theme-color" content="#0a0e14" />
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" href="icons/icon-192.png" type="image/png" />
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="まいにち" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <header class="app-header">
     <div class="title-wrap">
-      <span class="logo" aria-hidden="true">🌷</span>
+      <span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#03141a" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
       <div>
         <h1>まいにちぽけっと</h1>
         <p id="today-label" class="today-label"></p>
@@ -37,13 +37,13 @@
         </svg>
         <div class="ring-text"><span id="done-count">0</span><small>/<span id="total-count">0</span></small></div>
       </div>
-      <p id="cheer" class="cheer">きょうもいっしょにがんばろ！</p>
+      <p id="cheer" class="cheer">今日もやっていこう</p>
     </section>
 
     <ul id="habit-list" class="habit-list"></ul>
     <div id="empty" class="empty" hidden>
-      <div class="empty-emoji">🐣</div>
-      <p>まだ習慣がないよ。<br />下の <b>＋</b> から追加してね！</p>
+      <div class="empty-emoji">🎯</div>
+      <p>習慣がまだありません。<br />下の <b>＋</b> から追加しよう。</p>
     </div>
   </section>
 
@@ -57,18 +57,18 @@
 
     <section class="card money-summary">
       <div class="ms-main">
-        <span class="ms-label">しはらい</span>
+        <span class="ms-label">支出</span>
         <span id="sum-out" class="ms-big">¥0</span>
       </div>
       <div class="ms-sub">
-        <div><span class="ms-label">しゅうにゅう</span><b id="sum-in">¥0</b></div>
-        <div><span class="ms-label">しゅうし</span><b id="sum-diff">¥0</b></div>
+        <div><span class="ms-label">収入</span><b id="sum-in">¥0</b></div>
+        <div><span class="ms-label">収支</span><b id="sum-diff">¥0</b></div>
       </div>
     </section>
 
     <button id="budget-card" class="card budget-card" type="button">
       <div class="budget-head">
-        <span>🐷 今月の予算</span>
+        <span>今月の予算</span>
         <b id="budget-amount"></b>
       </div>
       <div class="meter" aria-hidden="true"><div id="budget-fill" class="meter-fill"></div></div>
@@ -76,13 +76,13 @@
     </button>
 
     <section class="card">
-      <h3 class="card-title">カテゴリべつ <small id="cat-note"></small></h3>
+      <h3 class="card-title">カテゴリ別 <small id="cat-note"></small></h3>
       <ul id="cat-bars" class="cat-bars"></ul>
-      <p id="cat-empty" class="card-empty" hidden>まだ記録がないよ</p>
+      <p id="cat-empty" class="card-empty" hidden>まだ記録がありません</p>
     </section>
 
     <section class="card">
-      <h3 class="card-title">カレンダー <small>タップでその日の記録</small></h3>
+      <h3 class="card-title">カレンダー <small>タップでその日の記録を表示</small></h3>
       <div class="cal-week" aria-hidden="true">
         <span>日</span><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span>土</span>
       </div>
@@ -90,13 +90,13 @@
     </section>
 
     <div class="list-head">
-      <h3 id="list-title" class="card-title">きろく</h3>
-      <button id="clear-filter" class="btn ghost small" hidden>ぜんぶ表示</button>
+      <h3 id="list-title" class="card-title">記録</h3>
+      <button id="clear-filter" class="btn ghost small" hidden>すべて表示</button>
     </div>
     <ul id="entry-list" class="entry-list"></ul>
     <div id="money-empty" class="empty" hidden>
-      <div class="empty-emoji">🐷</div>
-      <p>下の <b>＋</b> から<br />お金の出入りを記録してね！</p>
+      <div class="empty-emoji">💰</div>
+      <p>下の <b>＋</b> から<br />お金の出入りを記録しよう。</p>
     </div>
   </section>
 
@@ -115,9 +115,9 @@
   <!-- 追加・編集ダイアログ -->
   <dialog id="habit-dialog" class="sheet">
     <form id="habit-form" method="dialog">
-      <h2 id="dialog-title">あたらしい習慣</h2>
+      <h2 id="dialog-title">新しい習慣</h2>
       <label class="field">
-        <span>なまえ</span>
+        <span>名前</span>
         <input id="habit-name" type="text" maxlength="24" placeholder="例：お水を飲む" required autocomplete="off" />
       </label>
       <div class="field">
@@ -131,13 +131,13 @@
       <label class="toggle-row">
         <input id="habit-link" type="checkbox" />
         <span class="toggle"></span>
-        <span>💰 家計簿をつけたら自動でチェック</span>
+        <span>家計簿を記録したら自動でチェック</span>
       </label>
       <div class="dialog-actions">
-        <button type="button" id="delete-btn" class="btn danger" hidden>けす</button>
+        <button type="button" id="delete-btn" class="btn danger" hidden>削除</button>
         <span class="spacer"></span>
-        <button type="button" id="cancel-btn" class="btn ghost">やめる</button>
-        <button type="submit" class="btn primary">ほぞん</button>
+        <button type="button" id="cancel-btn" class="btn ghost">キャンセル</button>
+        <button type="submit" class="btn primary">保存</button>
       </div>
     </form>
   </dialog>
@@ -145,13 +145,13 @@
   <!-- 家計簿：記録ダイアログ -->
   <dialog id="entry-dialog" class="sheet">
     <form id="entry-form" method="dialog">
-      <h2 id="entry-title">きろくする</h2>
+      <h2 id="entry-title">記録する</h2>
       <div class="seg" role="radiogroup">
-        <button type="button" class="seg-btn" data-type="out">しはらい</button>
-        <button type="button" class="seg-btn" data-type="in">しゅうにゅう</button>
+        <button type="button" class="seg-btn" data-type="out">支出</button>
+        <button type="button" class="seg-btn" data-type="in">収入</button>
       </div>
       <label class="field amount-field">
-        <span>きんがく</span>
+        <span>金額</span>
         <div class="amount-wrap"><i>¥</i><input id="entry-amount" type="text" inputmode="numeric" placeholder="0" autocomplete="off" required /></div>
       </label>
       <div class="field">
@@ -159,14 +159,14 @@
         <div id="cat-picker" class="cat-picker"></div>
       </div>
       <div class="field-row">
-        <label class="field"><span>ひにち</span><input id="entry-date" type="date" required /></label>
+        <label class="field"><span>日付</span><input id="entry-date" type="date" required /></label>
         <label class="field grow"><span>メモ</span><input id="entry-memo" type="text" maxlength="30" placeholder="例：コンビニ" autocomplete="off" /></label>
       </div>
       <div class="dialog-actions">
-        <button type="button" id="entry-delete" class="btn danger" hidden>けす</button>
+        <button type="button" id="entry-delete" class="btn danger" hidden>削除</button>
         <span class="spacer"></span>
-        <button type="button" id="entry-cancel" class="btn ghost">やめる</button>
-        <button type="submit" class="btn primary">ほぞん</button>
+        <button type="button" id="entry-cancel" class="btn ghost">キャンセル</button>
+        <button type="submit" class="btn primary">保存</button>
       </div>
     </form>
   </dialog>
@@ -174,16 +174,16 @@
   <!-- 家計簿：予算ダイアログ -->
   <dialog id="budget-dialog" class="sheet">
     <form id="budget-form" method="dialog">
-      <h2>🐷 毎月の予算</h2>
-      <p class="hint">しはらいの合計がこの金額をこえないように見守るよ。0 にすると予算なし。</p>
+      <h2>毎月の予算</h2>
+      <p class="hint">支出の合計がこの金額を超えないかチェックします。0 で予算なし。</p>
       <label class="field amount-field">
-        <span>きんがく</span>
+        <span>金額</span>
         <div class="amount-wrap"><i>¥</i><input id="budget-input" type="text" inputmode="numeric" placeholder="0" autocomplete="off" /></div>
       </label>
       <div class="dialog-actions">
         <span class="spacer"></span>
-        <button type="button" id="budget-cancel" class="btn ghost">やめる</button>
-        <button type="submit" class="btn primary">ほぞん</button>
+        <button type="button" id="budget-cancel" class="btn ghost">キャンセル</button>
+        <button type="submit" class="btn primary">保存</button>
       </div>
     </form>
   </dialog>
@@ -191,13 +191,13 @@
   <!-- メニュー -->
   <dialog id="menu-dialog" class="sheet">
     <h2>メニュー</h2>
-    <p class="hint">データはこの端末のブラウザだけに保存されています。機種変更のときはバックアップしてね。</p>
+    <p class="hint">データはこの端末のブラウザだけに保存されています。機種変更のときはバックアップしておこう。</p>
     <div class="menu-list">
       <button id="export-btn" class="btn ghost wide">📦 バックアップを書き出す</button>
       <label class="btn ghost wide file-btn">📥 バックアップを読み込む
         <input id="import-input" type="file" accept="application/json,.json" hidden />
       </label>
-      <button id="close-menu-btn" class="btn primary wide">とじる</button>
+      <button id="close-menu-btn" class="btn primary wide">閉じる</button>
     </div>
   </dialog>
 
