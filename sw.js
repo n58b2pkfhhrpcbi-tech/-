@@ -1,5 +1,5 @@
 // アプリを更新したら VERSION を上げると、端末のキャッシュが新しくなります
-const VERSION = 'v3';
+const VERSION = 'v4';
 const CACHE = `mainichi-pocket-${VERSION}`;
 const ASSETS = [
   './',
@@ -29,7 +29,8 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
   e.respondWith(
-    fetch(e.request)
+    // ブラウザの HTTP キャッシュを使わず、毎回サーバーに最新を確認する
+    fetch(e.request, { cache: 'no-cache' })
       .then((res) => {
         const copy = res.clone();
         caches.open(CACHE).then((c) => c.put(e.request, copy));

@@ -368,8 +368,19 @@ setInterval(checkDayChange, 60 * 1000);
 
 /* ========= Service Worker（オフライン対応） ========= */
 if ('serviceWorker' in navigator) {
+  // 新しいバージョンが入ったら自動で再読み込み（初回インストール時は除く）
+  const hadController = !!navigator.serviceWorker.controller;
+  let reloading = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!hadController || reloading) return;
+    reloading = true;
+    location.reload();
+  });
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('sw.js').catch(() => {});
+    navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((reg) => {
+      // アプリに戻ってきたときにも更新を確認
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) reg.update().catch(() => {}); });
+    }).catch(() => {});
   });
 }
 
